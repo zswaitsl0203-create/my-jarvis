@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>复仇者联盟 J.A.R.V.I.S 起始页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ================= 页面全局 ================= */
+        body {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: white;
+            /* 记得把这里换成你的复联壁纸 */
+            background-image: url('R.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            overflow: hidden; user-select: none;
+        }
+
+        .overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.3); z-index: -1;
+        }
+        
+        h1 { 
+            margin-top: -30px; margin-bottom: 30px; 
+            text-shadow: 0 0 15px rgba(255, 215, 0, 1); 
+            color: #ffd700; font-size: 36px; letter-spacing: 2px;
+        }
+
+        .clock-container-layout {
+            display: flex; align-items: center; justify-content: center;
+            gap: 160px; /* 两侧捷径距时钟的距离 */
+            margin-bottom: 30px;
+        }
+
+        /* ================= 时钟模块 ================= */
+        .clock {
+            width: 320px; height: 320px; background: transparent; border-radius: 50%;
+            border: 12px solid #ffd700; position: relative;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.6), inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .clock::after {
+            content: ''; position: absolute; width: 24px; height: 24px;
+            background-color: #e0ffff; border-radius: 50%; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 10;
+            box-shadow: 0 0 15px 5px #00ffff, inset 0 0 5px #00bfff; border: 3px solid #ccc;
+        }
+        .tick { position: absolute; top: 50%; left: 50%; transform-origin: center; background-color: #fff; box-shadow: 0 0 3px rgba(0,0,0,0.8); }
+        .tick-thick { width: 4px; height: 14px; margin-left: -2px; margin-top: -7px; }
+        .tick-thin { width: 2px; height: 8px; margin-left: -1px; margin-top: -4px; }
+        .number {
+            position: absolute; width: 30px; height: 30px; top: 50%; left: 50%; margin-top: -15px; margin-left: -15px; 
+            font-size: 22px; font-weight: bold; color: #ffffff; text-align: center; line-height: 30px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.9), 0 0 10px rgba(255,255,255,0.5);
+        }
+        .hand {
+            position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center;
+            border-radius: 10px 10px 0 0; z-index: 5; transition: transform 0.05s cubic-bezier(0.4, 2.08, 0.55, 0.44);
+        }
+        .hour { width: 8px; height: 90px; background-color: #ffd700; margin-left: -4px; box-shadow: 0 0 5px rgba(0,0,0,0.8); }
+        .minute { width: 6px; height: 120px; background-color: #fff; margin-left: -3px; box-shadow: 0 0 5px rgba(0,0,0,0.8); }
+        .second { width: 3px; height: 140px; background-color: #00ffff; margin-left: -1.5px; z-index: 6; box-shadow: 0 0 10px #00ffff; }
+        #digital-time-display { 
+            margin-bottom: 25px; font-size: 32px; color: #00ffff; font-weight: bold; 
+            letter-spacing: 3px; text-shadow: 0 0 15px #00ffff, 2px 2px 5px rgba(0,0,0,0.8); 
+        }
+
+        /* ================= 科幻捷径面板 & 特效 ================= */
+        .shortcut-panel {
+            display: flex; flex-direction: column; align-items: center;
+            width: 140px; padding: 25px 10px 15px 10px;
+            background: transparent; /* 保持透明 */
+            /* 科幻全息边框 */
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.1), inset 0 0 15px rgba(0, 255, 255, 0.05);
+            position: relative; transition: all 0.3s ease;
+        }
+
+        /* 边框悬停发光特效 */
+        .shortcut-panel:hover {
+            border-color: rgba(0, 255, 255, 0.8);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        /* 四角锁定器特效（四个角的科技感短线） */
+        .shortcut-panel::before, .shortcut-panel::after {
+            content: ''; position: absolute; width: 20px; height: 20px;
+            border: 3px solid #00ffff; transition: all 0.3s; pointer-events: none;
+        }
+        .shortcut-panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; border-radius: 15px 0 0 0;}
+        .shortcut-panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; border-radius: 0 0 15px 0;}
+
+        /* 捷径内部图标和文字 */
+        .shortcut-item {
+            margin-bottom: 20px; cursor: pointer; text-align: center; width: 100%;
+            transition: all 0.2s; border-radius: 10px; padding: 5px;
+        }
+        .shortcut-item i {
+            font-size: 38px; color: rgba(255, 255, 255, 0.9); margin-bottom: 8px;
+            transition: transform 0.2s, color 0.2s; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.8));
+        }
+        .shortcut-item span { font-size: 14px; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); font-weight: bold; }
+        
+        /* 正常模式悬停 */
+        .shortcut-item:hover i { transform: scale(1.15); color: #00ffff; filter: drop-shadow(0 0 10px #00ffff); }
+
+        /* 编辑模式按钮 */
+        .edit-btn {
+            font-size: 16px; margin-top: 5px; cursor: pointer; color: #ffd700;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8); font-weight: bold; background: none; border: none; outline: none;
+            transition: color 0.3s;
+        }
+        .edit-btn:hover { text-shadow: 0 0 10px #ffd700; }
+
+        /* ====== 编辑模式激活时的动态特效 ====== */
+        .is-editing .shortcut-item {
+            /* 呼吸虚线框提示可点击修改 */
+            border: 1px dashed rgba(255, 215, 0, 0.6);
+            background: rgba(255, 215, 0, 0.1);
+            animation: pulse-edit 1.5s infinite;
+        }
+        .is-editing .shortcut-item i { color: #ffd700; }
+        @keyframes pulse-edit {
+            0% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.2); }
+            50% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.6); }
+            100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.2); }
+        }
+
+        /* ================= 倒数日面板 ================= */
+        .countdown-panel {
+            width: 380px; margin-top: -10px; 
+            background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); padding: 20px; text-align: center;
+        }
+        .countdown-panel input { padding: 8px; margin: 5px; border-radius: 5px; border: none; background: rgba(255,255,255,0.9); font-weight: bold; }
+        .countdown-panel button { padding: 8px 15px; border: none; border-radius: 5px; background: #b30000; color: white; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .countdown-panel button:hover { background: #ff0000; box-shadow: 0 0 10px red;}
+        #countdown-display { margin-top: 15px; font-size: 18px; line-height: 1.5; color: #ffd700; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+        .cd-number { font-size: 26px; color: #00ffff; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <h1>复仇者联盟时钟</h1>
+    
+    <div class="clock-container-layout">
+        <div class="shortcut-panel" id="panel-left">
+            <div id="shortcuts-left"></div>
+            <button class="edit-btn" onclick="toggleEditMode()">[ 編輯捷径 ]</button>
+        </div>
+
+        <div class="clock" id="clock-container">
+            <div class="hand hour" id="hour"></div>
+            <div class="hand minute" id="minute"></div>
+            <div class="hand second" id="second"></div>
+        </div>
+
+        <div class="shortcut-panel" id="panel-right">
+            <div id="shortcuts-right"></div>
+            <button class="edit-btn" onclick="toggleEditMode()">[ 編輯捷径 ]</button>
+        </div>
+    </div>
+
+    <div id="digital-time-display">00:00:00</div>
+
+    <div class="countdown-panel">
+        <div id="countdown-setup">
+            <input type="text" id="event-name" placeholder="输入倒数事件 (如: 首映)">
+            <input type="date" id="target-date">
+            <button onclick="saveCountdown()">设定</button>
+        </div>
+        <div id="countdown-display">请设定一个未来的日期！</div>
+    </div>
+
+    <script>
+        // ================= 1. 时钟基础绘制逻辑 =================
+        const clockContainer = document.getElementById('clock-container');
+        for (let i = 0; i < 60; i++) {
+            const tickDiv = document.createElement('div');
+            tickDiv.className = i % 5 === 0 ? 'tick tick-thick' : 'tick tick-thin';
+            tickDiv.style.transform = `rotate(${i * 6}deg) translateY(-145px)`;
+            clockContainer.appendChild(tickDiv);
+        }
+        for (let i = 1; i <= 12; i++) {
+            const numDiv = document.createElement('div');
+            numDiv.className = 'number';
+            numDiv.innerText = i;
+            numDiv.style.transform = `rotate(${i * 30}deg) translate(0, -115px) rotate(${-i * 30}deg)`;
+            clockContainer.appendChild(numDiv);
+        }
+
+        const hourHand = document.getElementById('hour');
+        const minuteHand = document.getElementById('minute');
+        const secondHand = document.getElementById('second');
+        const digitalTime = document.getElementById('digital-time-display');
+
+        function getBeijingTime() {
+            const now = new Date();
+            const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+            return new Date(utcTime + (3600000 * 8));
+        }
+
+        function setClock() {
+            const beijingTime = getBeijingTime();
+            const hours = beijingTime.getHours();
+            const minutes = beijingTime.getMinutes();
+            const seconds = beijingTime.getSeconds();
+
+            const secondsDegrees = (seconds / 60) * 360;
+            const minutesDegrees = (minutes / 60) * 360 + (seconds / 60) * 6;
+            const hoursDegrees = ((hours % 12) / 12) * 360 + (minutes / 60) * 30;
+
+            secondHand.style.transition = seconds === 0 ? 'none' : 'transform 0.05s cubic-bezier(0.4, 2.08, 0.55, 0.44)';
+            secondHand.style.transform = `rotate(${secondsDegrees}deg)`;
+            minuteHand.style.transform = `rotate(${minutesDegrees}deg)`;
+            hourHand.style.transform = `rotate(${hoursDegrees}deg)`;
+
+            const formatTime = (time) => time < 10 ? '0' + time : time;
+            digitalTime.innerText = `${formatTime(hours)}:${formatTime(minutes)}:${formatTime(seconds)}`;
+        }
+
+        // ================= 2. 动态可编辑捷径逻辑 =================
+        
+        // 默认数据（如果用户是第一次打开，就显示这些）
+        const defaultShortcuts = [
+            { name: "GitHub", url: "https://github.com", icon: "fab fa-github" },
+            { name: "Google", url: "https://google.com", icon: "fab fa-google" },
+            { name: "YouTube", url: "https://youtube.com", icon: "fab fa-youtube" },
+            { name: "Bilibili", url: "https://www.bilibili.com", icon: "fas fa-tv" }, // 左侧4个
+            
+            { name: "ChatGPT", url: "https://chatgpt.com", icon: "fas fa-brain" },
+            { name: "邮箱", url: "https://mail.google.com", icon: "fas fa-envelope" },
+            { name: "淘宝", url: "https://taobao.com", icon: "fas fa-shopping-cart" },
+            { name: "翻译", url: "https://translate.google.com", icon: "fas fa-language" } // 右侧4个
+        ];
+
+        // 尝试从本地存储读取用户保存过的捷径数据
+        let myShortcuts = JSON.parse(localStorage.getItem('marvelShortcuts')) || defaultShortcuts;
+        let isEditing = false; // 当前是否处于编辑模式
+
+        function renderShortcuts() {
+            const leftDiv = document.getElementById('shortcuts-left');
+            const rightDiv = document.getElementById('shortcuts-right');
+            leftDiv.innerHTML = ''; rightDiv.innerHTML = '';
+
+            myShortcuts.forEach((shortcut, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'shortcut-item';
+                // 仅显示图标和名称，不显示冗长的URL
+                itemDiv.innerHTML = `<i class="${shortcut.icon}"></i><br><span>${shortcut.name}</span>`;
+                
+                // 点击事件：判断当前是【跳转】还是【编辑】
+                itemDiv.onclick = () => {
+                    if (isEditing) {
+                        editSingleShortcut(index);
+                    } else {
+                        window.open(shortcut.url, '_blank'); // 新标签页打开网页
+                    }
+                };
+
+                if (index < 4) leftDiv.appendChild(itemDiv);
+                else rightDiv.appendChild(itemDiv);
+            });
+        }
+
+        function toggleEditMode() {
+            isEditing = !isEditing;
+            const panels = document.querySelectorAll('.shortcut-panel');
+            const btns = document.querySelectorAll('.edit-btn');
+            
+            if (isEditing) {
+                panels.forEach(p => p.classList.add('is-editing'));
+                btns.forEach(btn => { btn.innerText = "[ 完成編輯 ]"; btn.style.color = "#ff4444"; });
+            } else {
+                panels.forEach(p => p.classList.remove('is-editing'));
+                btns.forEach(btn => { btn.innerText = "[ 編輯捷径 ]"; btn.style.color = "#ffd700"; });
+            }
+        }
+
+        function editSingleShortcut(index) {
+            // 第一步：弹窗要求输入名称
+            const newName = prompt("【修改捷径】\n请输入新的网页名称（尽量简短）：", myShortcuts[index].name);
+            if (newName === null) return; // 用户点了取消
+            
+            // 第二步：弹窗要求输入网址
+            const newUrl = prompt("请输入网页地址（请务必包含 http:// 或 https://）：", myShortcuts[index].url);
+            if (newUrl === null) return; // 用户点了取消
+
+            // 更新数据
+            myShortcuts[index].name = newName || "未命名";
+            myShortcuts[index].url = newUrl || "https://";
+            
+            // 智能细节：如果用户换了网站，自动把图标换成通用的“地球/网络”图标，防止图标和名称对不上
+            if (newUrl !== defaultShortcuts[index].url && newUrl !== myShortcuts[index].url) {
+                 myShortcuts[index].icon = "fas fa-globe"; 
+            }
+
+            // 保存到浏览器本地并重新渲染画面
+            localStorage.setItem('marvelShortcuts', JSON.stringify(myShortcuts));
+            renderShortcuts();
+        }
+
+        // ================= 3. 倒数日逻辑 =================
+        const displayDiv = document.getElementById('countdown-display');
+        const eventInput = document.getElementById('event-name');
+        const dateInput = document.getElementById('target-date');
+
+        window.onload = function() {
+            renderShortcuts(); // 网页加载时绘制捷径
+            if(localStorage.getItem('eventName') && localStorage.getItem('targetDate')) {
+                eventInput.value = localStorage.getItem('eventName');
+                dateInput.value = localStorage.getItem('targetDate');
+                updateCountdown();
+            }
+        }
+
+        function saveCountdown() {
+            const evName = eventInput.value.trim();
+            const tDate = dateInput.value;
+            if(!evName || !tDate) { alert("请输入事件名称并选择日期！"); return; }
+            localStorage.setItem('eventName', evName);
+            localStorage.setItem('targetDate', tDate);
+            updateCountdown();
+        }
+
+        function updateCountdown() {
+            const storedDate = localStorage.getItem('targetDate');
+            const storedEvent = localStorage.getItem('eventName');
+            if (!storedDate || !storedEvent) return;
+
+            const target = new Date(storedDate + "T00:00:00").getTime(); 
+            const now = getBeijingTime().getTime();
+            const difference = target - now;
+
+            if (difference < 0) { displayDiv.innerHTML = `【${storedEvent}】已到达或已过期！`; return; }
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            displayDiv.innerHTML = `
+                距离 <b>${storedEvent}</b> 还有：<br>
+                <span class="cd-number">${days}</span> 天 
+                <span class="cd-number">${hours}</span> 时 
+                <span class="cd-number">${minutes}</span> 分 
+                <span class="cd-number">${seconds}</span> 秒
+            `;
+        }
+
+        function masterLoop() { setClock(); updateCountdown(); }
+        masterLoop(); setInterval(masterLoop, 1000);
+
+    </script>
+</body>
+</html>
